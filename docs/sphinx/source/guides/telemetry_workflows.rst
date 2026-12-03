@@ -17,35 +17,6 @@ configured profile. ``get_profile(profile_id=...)`` selects a profile for your
 own code, but ``verify_*`` calls do not accept ``profile_id``. Explicit limits
 override defaults, e.g. ``verify_disk_free_gb(key="disk", minimum=5.0)``.
 
-Discover interfaces before selecting one
-----------------------------------------
-
-Inside a configured procedure (Windows or Linux)::
-
-   col.host.net.measure_interfaces(key="interfaces")
-   col.host.net.measure_bindings(key="bindings")
-   col.host.config.capture_host_profile(path="host/profile.json")
-
-Inspect the returned interface rows or SQLite before choosing ``iface``. Linux
-``eth0`` is only an example; Windows adapter names differ. Profile capture saves
-JSON and returns its active-run path in the command result. It does not create
-a measurement artifact-index row. File captures require artifacts enabled;
-ordinary system measurements can run with ``--no-artifacts``.
-
-Monitor an existing process (Linux)
------------------------------------
-
-Choose a live PID on the machine running Colosseum and substitute it below.
-Place these calls inside a CLI-managed ``main()`` with the profile above::
-
-   col.host.proc.measure_info(key="existing", pid=1234)
-   col.host.sample.capture(key="existing_sample", metrics=("proc.rss_mb", "proc.threads"), pid=1234, interval_s=0.2, duration_s=1.0)
-   col.host.sample.verify_rss_delta_mb(key="existing_sample", maximum=8.0)
-
-The workload must remain alive throughout capture. This procedure does not
-start or stop it. The capture CSV and summary measurements are evidence of
-this local process. See :doc:`/api/sample` for capture and summary verifiers.
-
 Create a self-contained sampling fixture (Linux)
 ------------------------------------------------
 
@@ -99,11 +70,4 @@ existing thermal zone. ``proc.*`` needs a live PID, ``net.*`` an interface, and
 ``disk.*`` a block device. None of these examples requires a VISA backend or
 contacts instruments.
 
-Platform support and units
---------------------------
-
-The `platform matrix <../readme.html#platform-capability>`__ lists Windows and
-Linux support. Linux-only calls raise ``HostCapabilityError`` on Windows.
-``net.rx_bps``, ``net.tx_bps``, ``disk.read_bps``, and ``disk.write_bps`` all
-mean **bytes per second**. Multiply by 8 only when comparing with a limit in
-bits per second. See :doc:`/api/net` and :doc:`/api/sample`.
+See :ref:`host-interface-discovery` for interface selection and :ref:`host-sampling-windows` for summary keys and units.
