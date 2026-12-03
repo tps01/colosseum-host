@@ -24,3 +24,11 @@ host.profile
 ``expected_platform`` or, when that argument is omitted, with this
 ``platform`` value. ``capture_host_profile`` uses ``disk_path`` from the
 profile when its own ``disk_path`` argument is omitted.
+
+Profile selection
+-----------------
+
+Read a selected profile with
+``col.host.config.get_profile(profile_id=…)``. System verifiers use the
+first profile when limits are omitted; they do not accept
+``profile_id``. Explicit limit kwargs take priority.
