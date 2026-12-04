@@ -51,8 +51,7 @@ def get_profile(*, profile_id: int | None = None) -> dict[str, Any]:
 def profile_default(key: str, *, profile_id: int | None = None) -> object | None:
     """Return an optional ``[host.profile]`` value, or ``None`` when unset.
 
-    :param key: Evidence key for this operation. Keep distinct keys for separate facts; see the
-        evidence lookup rules in the core guide.
+    :param key: Setting name in ``[host.profile]``, such as ``disk_path`` or ``min_disk_gb``.
     :param profile_id: Integer ID from the configured host.profile row. Select an existing ID in
         that section.
 
