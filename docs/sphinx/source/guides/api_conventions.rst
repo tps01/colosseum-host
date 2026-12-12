@@ -20,9 +20,9 @@ Under ``--dry-run``, OS identity measures (``measure_python_version``,
 ``dry_run="call"`` so the walk still records local facts. Capture, camera,
 sampling, and other I/O stay on ``dry_run="log"``.
 
-Keep measurement keys distinct for separate facts. Instrument IDs and channels
-do not distinguish measurements with the same domain, command, key, and row
-index. See `evidence and verification <https://tps01.github.io/colosseum-core/guides/measurements_verifications.html>`__
+Keep measurement keys distinct for separate facts. Profile id and interface
+name are call arguments; they are not part of the evidence key. See
+`evidence and verification <https://tps01.github.io/colosseum-core/guides/measurements_verifications.html>`__
 for lookup rules and complete failure examples.
 
 The plugin uses Colosseum's standard run artifacts. See the
@@ -30,4 +30,5 @@ The plugin uses Colosseum's standard run artifacts. See the
 for summaries and SQLite queries. Plugin captures require artifacts enabled.
 
 See :doc:`telemetry_workflows` and the `platform matrix <../readme.html#platform-capability>`__
-for Linux-only operations and rate units.
+for Linux-only operations and rate units. Unsupported calls raise
+``HostCapabilityError``.

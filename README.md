@@ -19,8 +19,8 @@ remote execution mechanism such as Messaging SSH.
 ## Install
 
 Download the wheel from [GitHub Releases](https://github.com/tps01/colosseum-host/releases)
-and install it in the same environment as core. Replace `<version>` with
-the downloaded filename. For development, use
+and install it in the same environment as core. Replace `<version>` with the
+version number in the downloaded filename. For development, use
 `python -m pip install -r requirements.txt`.
 
 ```bash
@@ -30,12 +30,11 @@ python -m pip install "./colosseum_host-<version>-py3-none-any.whl"
 This requires `colosseum-core` `>=0.18,<0.19` and registers the `host` namespace
 through the `colosseum.plugins` entry point.
 
-The default install always includes `pyserial` and `pyvisa` (packaging policy).
-A system VISA implementation (such as NI-VISA or Keysight IO Libraries) is what
-is optional: without a vendor VISA library you can still use
-`col.host.system`, `col.host.net`, `col.host.proc`, and `col.host.sample`.
-`col.host.bench.measure_visa_backend` needs the vendor stack to inspect that
-backend.
+The wheel includes `pyserial` and `pyvisa`. A system VISA implementation (such
+as NI-VISA or Keysight IO Libraries) is still optional: without a vendor VISA
+library you can still use `col.host.system`, `col.host.net`, `col.host.proc`,
+and `col.host.sample`. `col.host.bench.measure_visa_backend` needs the vendor
+stack to inspect that backend.
 
 ## Platform capability
 
