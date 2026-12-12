@@ -70,9 +70,9 @@ def take_picture(*, path: str = "camera.jpg", device: int = 0) -> str:
     ``device`` is the OpenCV camera index. Stop a recording on that device before
     taking a picture. Reusing a path overwrites the previous image.
 
-    :param path: Destination under the active run output directory, or an absolute path. Reusing
-        it overwrites the file.
-        Default: ``'camera.jpg'``.
+    :param path: Destination under the active run output directory, or an absolute path. Suffix
+        must be ``.jpg``, ``.jpeg``, or ``.png``. Reusing the path overwrites the file.
+        Default: ``camera.jpg``.
 
     :param device: OpenCV camera index; defaults to 0. Requires an accessible local camera.
     :returns: Saved image path as a string.

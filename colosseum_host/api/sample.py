@@ -416,7 +416,10 @@ def capture(
     :param key: Evidence key used for the command row, summary measurements,
         and the default CSV name.
     :type key: str
-    :param metrics: Metric names to sample.
+    :param metrics: One or more of ``memory_available_mb``, ``mem_total_mb``, ``swap_used_mb``,
+        ``load1``, ``temp_c``, ``proc.rss_mb``, ``proc.threads``, ``proc.fd_count``,
+        ``vm.pgfault``, ``vm.oom_kill``, ``cpu_percent``, ``net.rx_bps``, ``net.tx_bps``,
+        ``disk.read_bps``, or ``disk.write_bps``.
     :type metrics: Sequence[str], optional
     :param interval_s: Finite positive seconds between samples (also the requested rate window).
     :type interval_s: float, optional

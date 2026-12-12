@@ -1,21 +1,9 @@
 Host prerequisite and telemetry workflows
 =========================================
 
-The host plugin reads the **real local machine**. Host APIs inspect the machine running the Colosseum process, not a remote
-DUT. The example config supplies thresholds, not synthetic readings.
-Run the portable prerequisite script from the repository root::
-
-   colosseum run examples/bench_check.py -g examples/configs/config.host.example.toml
-
-.. literalinclude:: ../../../../examples/bench_check.py
-   :language: python
-
-The expected result is three measurement/verification pairs, using Python 3.x,
-at least 1 GB of disk and 256 MB of available memory. These are example bench
-requirements; adjust the profile to your station. Verifiers use the first
-configured profile. ``get_profile(profile_id=...)`` selects a profile for your
-own code, but ``verify_*`` calls do not accept ``profile_id``. Explicit limits
-override defaults, e.g. ``verify_disk_free_gb(key="disk", minimum=5.0)``.
+The host plugin reads the **real local machine**. Host APIs inspect the machine
+running the Colosseum process, not a remote DUT. For the portable prerequisite
+script (Python version, disk, memory), see :doc:`getting_started`.
 
 Create a self-contained sampling fixture (Linux)
 ------------------------------------------------
