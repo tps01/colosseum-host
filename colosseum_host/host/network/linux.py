@@ -22,20 +22,16 @@ SIOCGIFADDR = 0x8915
 SIOCGIFNETMASK = 0x891B
 
 
-def _read_text(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
-
-
 def _read_sys_int(path: Path) -> int | None:
     try:
-        return int(_read_text(path).strip())
+        return int(path.read_text(encoding="utf-8").strip())
     except (OSError, ValueError):
         return None
 
 
 def _read_sys_str(path: Path) -> str | None:
     try:
-        return _read_text(path).strip()
+        return path.read_text(encoding="utf-8").strip()
     except OSError:
         return None
 
@@ -81,7 +77,7 @@ def iface_ipv6(iface: str) -> tuple[str, ...]:
         return ()
     addrs: list[str] = []
     try:
-        text = _read_text(path)
+        text = path.read_text(encoding="utf-8")
     except OSError:
         return ()
     for line in text.splitlines():
