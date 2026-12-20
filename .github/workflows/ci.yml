@@ -29,16 +29,22 @@ jobs:
           repository: tps01/colosseum-core
           ref: develop
           path: colosseum-core
+      # Windows runners lack Python 3.9/3.10; setup-uv installs them faster than setup-python.
       - uses: actions/setup-python@v6
+        if: runner.os != 'Windows' || !contains(fromJSON('["3.9","3.10"]'), matrix.python-version)
         with:
           python-version: ${{ matrix.python-version }}
-          cache: pip
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          python-version: ${{ matrix.python-version }}
+          activate-environment: true
+          venv-path: ${{ runner.temp }}/venv
+      - run: python -c "import sys; print(sys.version); print(sys.executable)"
       - name: Install package
         working-directory: colosseum-host
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e ../colosseum-core -r requirements.txt
-          python -m pip check
+          uv pip install -e ../colosseum-core -r requirements.txt
+          uv pip check
       - name: Smoke test installed runtime
         working-directory: colosseum-host
         run: python -I -c "import colosseum_host, pyvisa, serial"
@@ -60,13 +66,11 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-          cache: pip
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Install package and tools
         working-directory: colosseum-host
         run: |
-          python -m pip install --upgrade pip
-          python -m pip install -e ../colosseum-core
-          python -m pip install -r requirements.txt
+          uv pip install --system -e ../colosseum-core -r requirements.txt
       - name: Lint
         working-directory: colosseum-host
         run: ruff check colosseum_host tests examples
@@ -89,15 +93,13 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
+      - uses: astral-sh/setup-uv@v10.4.2
       - name: Install
         working-directory: colosseum-host
         run: |
           sudo apt-get update
           sudo apt-get install -y pandoc
-          python -m pip install --upgrade pip
-          python -m pip install "sphinx>=7.0,<9"
-          python -m pip install -e ../colosseum-core
-          python -m pip install -r requirements.txt
+          uv pip install --system "sphinx>=7.0,<9" -e ../colosseum-core -r requirements.txt
       - name: Build documentation
         working-directory: colosseum-host
         run: python scripts/build_pages.py
