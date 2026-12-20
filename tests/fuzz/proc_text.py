@@ -24,7 +24,7 @@ def check_input(data: bytes) -> None:
     if flags & 16:
         lines += ["MemTotal: 1024 kB", "MemTotal: invalid kB"]
         expected["MemTotal"] = 1.0  # Invalid duplicates must not erase a valid field.
-    with patch.object(linux, "_read_text", return_value="\n".join(lines)):
+    with patch.object(linux.Path, "read_text", return_value="\n".join(lines)):
         try:
             info = linux.meminfo()
         except OSError:
@@ -48,7 +48,7 @@ def check_input(data: bytes) -> None:
     if flags & 32:
         lines += ["pgfault -1", "pgfault bad"]
         expected_vm["pgfault"] = -1
-    with patch.object(linux, "_read_text", return_value="\n".join(lines)):
+    with patch.object(linux.Path, "read_text", return_value="\n".join(lines)):
         info = linux.vmstat()
         assert (info.pgfault, info.pgpgin, info.pgpgout, info.oom_kill) == (
             expected_vm.get("pgfault", 0),
@@ -61,9 +61,9 @@ def check_input(data: bytes) -> None:
         expected_int = int(text.strip())
     except ValueError:
         expected_int = None
-    with patch.object(linux, "_read_text", return_value=text):
+    with patch.object(linux.Path, "read_text", return_value=text):
         assert linux._read_sys_int(Path("unused")) == expected_int
-    with patch.object(linux, "_read_text", side_effect=OSError("unavailable")):
+    with patch.object(linux.Path, "read_text", side_effect=OSError("unavailable")):
         assert linux._read_sys_int(Path("unused")) is None
 
 
@@ -87,7 +87,7 @@ def check_raw_text(text: str) -> None:
         except OverflowError:
             # Unrepresentable memory values are malformed, like nonnumeric rows.
             continue
-    with patch.object(linux, "_read_text", return_value=text):
+    with patch.object(linux.Path, "read_text", return_value=text):
         try:
             info = linux.meminfo()
         except OSError:
