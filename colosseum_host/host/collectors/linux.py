@@ -27,20 +27,16 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 
-def _read_text(path: Path) -> str:
-    return path.read_text(encoding="utf-8")
-
-
 def _read_sys_int(path: Path) -> int | None:
     try:
-        return int(_read_text(path).strip())
+        return int(path.read_text(encoding="utf-8").strip())
     except (OSError, ValueError):
         return None
 
 
 def _read_sys_str(path: Path) -> str | None:
     try:
-        return _read_text(path).strip()
+        return path.read_text(encoding="utf-8").strip()
     except OSError:
         return None
 
@@ -50,7 +46,7 @@ def memory_available_mb() -> float:
 
 
 def meminfo() -> MemInfo:
-    text = _read_text(Path("/proc/meminfo"))
+    text = Path("/proc/meminfo").read_text(encoding="utf-8")
     fields: dict[str, float] = {}
     for line in text.splitlines():
         parts = line.split()
@@ -72,7 +68,7 @@ def meminfo() -> MemInfo:
 
 
 def uptime_s() -> float:
-    uptime = _read_text(Path("/proc/uptime")).split()
+    uptime = Path("/proc/uptime").read_text(encoding="utf-8").split()
     return float(uptime[0])
 
 
@@ -91,7 +87,7 @@ def uname_string() -> str:
 
 
 def loadavg() -> LoadAverage:
-    text = _read_text(Path("/proc/loadavg")).split()
+    text = Path("/proc/loadavg").read_text(encoding="utf-8").split()
     return LoadAverage(load1=float(text[0]), load5=float(text[1]), load15=float(text[2]))
 
 
@@ -159,10 +155,6 @@ def list_network_interfaces(*, include_loopback: bool = False) -> list[NetworkIn
     return ifaces
 
 
-def _status_name(rest: str) -> str:
-    return rest.strip()
-
-
 def _status_vmrss_kb(rest: str) -> float:
     return float(rest.split()[0])
 
@@ -172,7 +164,7 @@ def _status_threads(rest: str) -> int:
 
 
 _STATUS_EXTRACTORS: dict[str, tuple[str, Callable[[str], object]]] = {
-    "Name": ("name", _status_name),
+    "Name": ("name", str.strip),
     "VmRSS": ("rss_kb", _status_vmrss_kb),
     "Threads": ("threads", _status_threads),
 }
@@ -204,7 +196,7 @@ def _pss_mb(pid: int) -> float | None:
     if not smaps.is_file():
         return None
     try:
-        for line in _read_text(smaps).splitlines():
+        for line in smaps.read_text(encoding="utf-8").splitlines():
             if line.startswith("Pss:"):
                 return float(line.split()[1]) / 1024.0
     except OSError:
@@ -213,7 +205,7 @@ def _pss_mb(pid: int) -> float | None:
 
 
 def process_info(pid: int) -> ProcessInfo:
-    fields = _parse_status_fields(_read_text(Path(f"/proc/{pid}/status")))
+    fields = _parse_status_fields(Path(f"/proc/{pid}/status").read_text(encoding="utf-8"))
     rss_kb = fields.get("rss_kb")
     if rss_kb is None:
         raise OSError(f"VmRSS not found for pid {pid}")
@@ -234,7 +226,7 @@ def find_pids_by_comm(comm: str) -> list[int]:
         if not entry.name.isdigit():
             continue
         try:
-            name = _read_text(entry / "comm").strip()
+            name = (entry / "comm").read_text(encoding="utf-8").strip()
         except OSError:
             continue
         if name == comm:
@@ -243,7 +235,7 @@ def find_pids_by_comm(comm: str) -> list[int]:
 
 
 def cpu_times() -> CpuTimes:
-    text = _read_text(Path("/proc/stat"))
+    text = Path("/proc/stat").read_text(encoding="utf-8")
     for line in text.splitlines():
         if not line.startswith("cpu "):
             continue
@@ -299,7 +291,7 @@ def cpu_utilization_from_samples(first: CpuTimes, second: CpuTimes) -> CpuUtiliz
 
 
 def vmstat() -> VmStat:
-    text = _read_text(Path("/proc/vmstat"))
+    text = Path("/proc/vmstat").read_text(encoding="utf-8")
     fields: dict[str, int] = {}
     for line in text.splitlines():
         parts = line.split()
@@ -320,7 +312,7 @@ def vmstat() -> VmStat:
 
 def _diskstats_row(device: str) -> tuple[int, int, int, int]:
     """Return (reads, read_sectors, writes, write_sectors) for ``device``."""
-    text = _read_text(Path("/proc/diskstats"))
+    text = Path("/proc/diskstats").read_text(encoding="utf-8")
     for line in text.splitlines():
         parts = line.split()
         if len(parts) < 14:
